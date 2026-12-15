@@ -1,7 +1,7 @@
 <!--
   File: CODING_STANDARDS.md
   Desc: Defines the canonical engineering policy for repository contributions.
-
+  Deps: None.
   Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
 -->
 
@@ -113,15 +113,19 @@ Express each decision in the simplest terms that preserve the intended behavior.
 
 Declare fixed entries and ordered steps explicitly when their names, values, or sequence matter to the reader. For example, list each SPA route with its public path and destination so someone can find or change one entry directly. A few repeated lines are worthwhile when they make the result clear. Use loops to process collections or apply the same operation to each item.
 
-Follow the language and surrounding code for casing, prefixes, constants, and parameter conventions. Semantic consistency matters more than identical spelling across languages. Names should communicate the relevant action, responsibility, ownership, state, units, or context.
+Use `UPPER_SNAKE_CASE` for named constants such as fixed limits, selectors, defaults, and lookup tables. In Go, prefix private package constants with an underscore to keep them unexported, as in `_ASSET_DIR_PATH`. Follow the language and surrounding code for other names. Choose names that communicate responsibility, ownership, state, or units where relevant.
 
 Rename when a name misleads, hides an important distinction, or makes related contracts difficult to recognize. Preserve established public names unless the benefit justifies migration. Avoid mass cosmetic renaming and prefixes that add no useful information.
 
-In authored JavaScript, use `const` unless reassignment is needed, then `let`; avoid `var`. Prefer string interpolation when composing values into strings. Keep static data explicit: string arrays are easier to review than whitespace-packed strings split into sets. Build a lookup set once when membership checks justify it. Leave bundled third-party code unchanged.
+In authored JavaScript and TypeScript, use `const` by default and `let` for reassignment. Avoid `var`. Keep runtime values, mutable state, and functions in `camelCase` even when declared with `const`. For example, `POSITIONS.includes(position)` checks the selected value against a fixed list.
+
+Prefer direct comparisons and native string methods for simple checks. List fixed choices in explicit string arrays. Avoid splitting whitespace-packed strings into sets. Build a lookup set once when membership checks justify it. Use a regular expression when simpler checks would obscure the pattern. Add a short comment above the expression or related group explaining what it matches and any important boundary cases. Leave bundled third-party code unchanged.
 
 Keep a literal or simple expression at its point of use when it reads clearly there. Repeating a short literal twice is fine. Introduce a variable when its name explains the value, a computation should run once, or its uses need a shared source of truth.
 
 Use native interpolation when inserting values into a string. Reserve formatting functions such as `sprintf()` for work the format actually does, such as zero-padding a number, setting decimal precision, or filling a translated format supplied at runtime. A value already in scope can go directly in the literal.
+
+Use straight ASCII apostrophes (`'`, U+0027) and hyphen-minus (`-`, U+002D) for ordinary punctuation and control labels such as `A-`. Avoid lookalikes such as U+2019 and U+2212. Write a required nonbreaking space (U+00A0) as `&nbsp;` in HTML markup or `\u00A0` in JavaScript, TypeScript, and JSON strings. Use a regular space where wrapping is allowed. Preserve meaningful Unicode in translations, mathematical notation, and source data. When the exact character matters, use an escape or entity that the receiving format decodes to that character.
 
 ### Embedded HTML
 
@@ -129,7 +133,7 @@ Write each fixed HTML fragment as one string across as many lines as it needs. A
 
 Use `/* HTML */` only when the literal contains a complete HTML fragment. Close comments, attribute quotes, and paired tags within that string, in nesting order. Void elements such as `<img>` are complete on their own. Leave parser tokens such as `<!--`, lone opening or closing tags, split markup, and jQuery constructors such as ``$(`<div>`)`` unannotated. Never add a closing tag just to satisfy the highlighter.
 
-- **JavaScript.** For complete markup, place `/* HTML */` immediately before the opening backtick and interpolate with `${...}`. If an inline script generates a script element, keep `const endScript = "</" + "script>";` and interpolate `${endScript}` in a plain template literal. Interpolate the entire script element directly into any surrounding annotated HTML, as in ``${`<script src="json.js">${endScript}`}``. This keeps the script in place and gives the editor a complete HTML fragment.
+- **JavaScript.** For complete markup, place `/* HTML */` immediately before the opening backtick and interpolate with `${...}`. If an inline script generates a script element, keep `const END_SCRIPT = "</" + "script>";` and interpolate `${END_SCRIPT}` in a plain template literal. Interpolate the entire script element directly into any surrounding annotated HTML, as in ``${`<script src="json.js">${END_SCRIPT}`}``. This keeps the script in place and gives the editor a complete HTML fragment.
 - **PHP.** Place the annotation immediately before complete markup. For a partial heredoc, use a neutral delimiter such as `FRAGMENT` because `HTML` itself activates highlighting. Use single quotes for static markup, as in `/* HTML */ '<a href="/work">Mateus\'s work</a>'`. Inside a single-quoted PHP string, escape apostrophes that belong to the content. Use a double-quoted string or heredoc when inserting variables. For example, given the rendered `$metadata`, write `$head->loadHTML(/* HTML */ "<html><head>{$metadata}</head></html>");`. Use a local variable for a value that needs calculation or escaping. Skip `%s` wrappers and `strtr()` placeholder maps for direct interpolation.
 - **Other languages.** Use the native multiline string syntax and apply the same completeness rule to the editor's HTML annotation.
 
@@ -167,6 +171,8 @@ Distinguish a demonstrated vulnerability from a plausible risk and optional hard
 
 Assess a dependency by total benefit against conceptual, maintenance, update, security, deployment, compatibility, and build costs. A well-chosen dependency can be simpler than owned infrastructure. Do not reimplement complex, specialized, or security-sensitive behavior merely to avoid dependencies; do not add a large dependency for a small, stable operation that is clearer locally.
 
+Reuse jQuery for DOM and event handling where it is already loaded. When Bootstrap is available, use its components for the interactions they support. Keep startup code independent of libraries loaded later. Standalone modules must work outside the SPA with only their documented dependencies.
+
 Compatibility should protect real supported APIs, stored data, deployment environments, integrations, and formats. Document the supported scenario and the reason for non-obvious branches. Retire obsolete compatibility deliberately, with migration guidance when needed. Speculative compatibility is another mechanism to maintain.
 
 For project CDN imports, use minified assets. Documentation and generated starter examples use `@latest` where supported. Actual integrations, companion imports, and CI checkouts use explicit versions drawn from the owning project's documented version authority or the agreed release plan, unless the user requests another policy. Preserve deliberately held pins and follow the [release reference rules](#22-versions-and-release-references) for coordinated upgrades.
@@ -180,6 +186,8 @@ Independent runtimes may remain independent. Do not introduce a package or share
 Test the actual entry points. A handwritten imitation of the implementation can pass while the real path diverges. When shared code changes, check integrations and copied initialization or configuration that a dependency update does not replace. Check relevant sibling implementations for parity by default, including those that ship independently.
 
 For shared options in related components, keep equivalent names, defaults, validation, and dependency behavior aligned across the runtime API, form controls, configuration, generated exports, documentation, and tests wherever those paths exist. Dependent controls become unavailable without discarding their configured value. Keep component-specific and format-specific behavior local.
+
+Expose every serializable public option in playground and showcase JSON editors, including optional settings and their explicit defaults. Preserve `false`, `0`, `""`, and `null`. Omit callbacks and other values JSON cannot represent.
 
 ## 13. Fix invariants and test actual risks
 
@@ -225,7 +233,11 @@ Prioritize correctness, then clarity, then measurement, then optimization. Take 
 
 Resource bounds are part of correctness when input can exhaust memory, storage, connections, or processing time. A small encoded input can expand into a large workload. Evaluate the resource actually consumed, not only the convenient size available at the boundary.
 
-Keep the first useful draw immediate. Initial appearance motion is opt-in and separate from interaction animations. Prefer short transitions on opacity, transforms, and a few background surfaces; avoid blanket `*` transitions, `transition: all`, and document-wide font-size or layout animation. When revealing editor syntax requires movement, limit it to the active block. When motion is configurable, an explicit enable/disable choice takes precedence over the system motion preference. Preserve the project's documented default. Avoid building hidden controls, animating every node, or introducing an animation framework for a few simple effects.
+Keep the first useful draw immediate. Initial appearance motion is opt-in and separate from interaction animations. Prefer short CSS transitions on opacity, transforms, and a few background surfaces. Add JavaScript to coordinate transitions only when measurements show a meaningful benefit.
+
+Avoid `transition: all` and document-wide font-size or layout animation. Scope transitions to the affected components by default. SPA.js and SPA.php may share a short, explicit `transition-property` list on `*`. Keep responsive resizing immediate. Limit transitions on width, height, margin, and padding to components that intentionally animate those properties.
+
+When revealing editor syntax requires movement, limit it to the active block. When motion is configurable, an explicit enable/disable choice takes precedence over the system motion preference. Preserve the project's documented default. Avoid building hidden controls, animating every node, or introducing an animation framework for a few simple effects.
 
 ## 16. Refactor to reduce concepts
 
@@ -234,6 +246,8 @@ A refactor succeeds when ownership, contracts, state, or testability become easi
 Separate unrelated refactoring and broad formatting from behavior changes. Keep a necessary refactor close enough to its motivating change that reviewers can understand the connection. Preserve public behavior unless a change is authorized and its compatibility consequences are addressed.
 
 ## 17. Review the final implementation
+
+After the last edit, format each authored file you created or changed. Use VS Code's **Format Document** (`Shift+Alt+F`) or an equivalent command with the same formatter and settings for that file type. Leave unrelated files untouched. Review the formatted diff and run the relevant checks before handing off or committing the change.
 
 Before considering a change complete, read the resulting behavior and diff together:
 
@@ -317,17 +331,27 @@ Apply language and interface conventions where they fit the project. Rules for a
 
 ### JavaScript layout
 
-Keep the established wrapper and section formatting. For a standalone browser library with an initialization guard and public namespace, the normal order is: initialization guard; public version; shared constants; library-specific constants; shared controls and helpers; parsing/data transformation; rendering; instance lifecycle; public API exposure; final `initialized = true`. Follow actual dependencies when a library needs a different order. When a JavaScript library exposes its version, assign it directly to the public API with a `// YYYY-MM-DD` date beside it. Keep common controls and helpers in a comparable location across related libraries. Modules and other languages retain their native initialization and export mechanisms.
+For shared browser scripts, reuse the host's namespace and return early if its `initialized` flag is set. Apply defaults with `??=` so explicit values such as `false` and `0` survive. Set `initialized = true` only after exposing the public API. Repeated `init()` calls must handle newly mounted content without duplicating controls or event handlers.
+
+Keep the established wrapper and section formatting. Within the guard, group the public version, shared and library-specific constants, controls and helpers, parsing, rendering, instance lifecycle, and public API in that order where dependencies allow. When a JavaScript library exposes its version, assign it directly to the public API with a `// YYYY-MM-DD` date beside it. Keep common controls and helpers in a comparable location across related libraries. Modules and other languages retain their native initialization and export mechanisms.
 
 For source-based editors, the original document format remains authoritative, whether Markdown or another structured format. Preserve exact source, line endings, selection, undo/redo, IME ownership, and unaffected content during editing and mode changes. An HTML editing surface must not silently replace a different canonical source format. Editing work should affect the current caret/block, including empty lines, rather than a stale hovered block.
 
 ### CSS and layout
 
-Use `rem` for authored interface lengths, including embedded styles, breakpoints and the landing and configurator UI. Keep an explicit design base on `html` or `:root` in pixels, typically `font-size: 16px`. Pages that inherit the browser default can omit this declaration. A 1px hairline is `0.0625rem` at the 16px reference size. Use `em` inside .view and .edit controls. Set the toolbar’s base font size independently in `rem` so resizing the document leaves the controls usable. Keep content typography proportional to the viewer’s text-size setting. Use absolute `px` for stream.HTML overlay and resource styles and their user-editable size parameters. Retain percentages, viewport units, grid fractions and unitless line heights and ratios where the layout depends on them. Preserve print dimensions, intrinsic artwork and coordinates measured by browser or canvas APIs.
+Use unprefixed CSS unless a supported browser requires a vendor prefix.
+
+Use `rem` for authored interface lengths, including embedded styles, breakpoints and the landing and configurator UI. Follow the same unit conventions and exceptions in documentation, examples and technical discussions.
+
+Keep an explicit design base on `html` or `:root` in pixels, typically `font-size: 16px`. Pages that inherit the browser default can omit this declaration. A 1px hairline is `0.0625rem` at the 16px reference size. Use `em` inside .view and .edit controls. Set the toolbar's base font size independently in `rem` so resizing the document leaves the controls usable. Keep content typography proportional to the viewer's text-size setting. Use absolute `px` for stream.HTML overlay and resource styles and their user-editable size parameters. Retain percentages, viewport units, grid fractions and unitless line heights and ratios where the layout depends on them. Preserve print dimensions, intrinsic artwork and coordinates measured by browser or canvas APIs.
 
 Prefer powers of two such as 8, 16 and 32, followed by other even integers such as 12, 20 and 24. Keep a deliberate integer when rounding would materially change a layout or breakpoint. Round decimals within 0.1 of an integer to that integer. Prefer quarter steps (0.25, 0.5, 0.75), then eighths (including 0.125, 0.625 and 0.875) where the finer step matters. Write the leading zero. Preserve hairlines, responsive breakpoint boundaries and the units of settings supplied by users.
 
-Use shorthand HEX and alpha HEX for authored UI colors. Choose a nearby shorthand color when contrast, distinct states and the intended palette survive the change. Keep the full value when a format or external color contract requires it, including native color inputs. Preserve user-supplied colors. Use CSS custom properties for shared theme values. Keep necessary calculations that combine different dimensions.
+Write fixed CSS values directly. Reserve `calc()` for expressions that depend on variables or combine different units. Expose reusable base sizes as CSS custom properties and let size variants set unitless multipliers. For example, a large control using `var(--scale-lg)` at `1.15` stays 15% larger when the host changes its base size.
+
+Use shorthand HEX and alpha HEX for authored UI colors. Choose a nearby shorthand color when contrast, distinct states and the intended palette survive the change. Keep the full value when a format or external color contract requires it, including native color inputs. Preserve user-supplied colors. For `color-mix()`, prefer multiples of 5% or simple fractions such as 12.5%, 25%, 33%, 50%, 66%, and 75%.
+
+Use spacing, borders and background contrast to separate surfaces. Avoid decorative shadows. Reserve shadows for functional needs such as a visible focus ring or a fallback for text strokes.
 
 Keep containers and controls consistent across related components: comparable spacing, size options, and alternative toolbar positions. Special content rules need a concrete reason; flowing documents can require different spacing from framed data/code panels. Tables may overflow horizontally; filters and copy-cell controls must preserve stable cell spacing and readable labels.
 
@@ -335,21 +359,33 @@ Keep containers and controls consistent across related components: comparable sp
 
 Favor a compact, organized default view with controls that are easy to operate and customization that meets user or host needs. Style equivalent controls consistently. Preserve native semantics, accessible names, keyboard operation, visible focus, and understandable feedback for actions and state changes. Small two- or three-choice settings can use accessible segmented controls.
 
+Match single-line form controls, including third-party selects and pickers, to the height of a standard input at the same text size. Let multiline fields and wrapped selections grow. Make the whole visible surface of a single-action control interactive. For example, both the swatch and the displayed color value should open the picker.
+
+In SPA.js and SPA.php, default field labels to `0.75rem` with a `0.25rem` gap above the field. Support `.form-label-sm` and `.form-label-lg` consistently across Bootstrap, Shards and Material. Apply the selected size to Material labels when they float.
+
 In `.view` projects, make supported controls hideable through options.
 
 In configurable playgrounds, group parameters as preview appearance, component controls, rendering, then extras where applicable. Make dependencies explicit: header controls depend on the header, panel status depends on its panel, and entry animation depends on animations. Preserve intentional differences when a component has no such container or header.
 
 For embeddable content components, keep the outer background independent from inner content surfaces. Theme-based control/button and content-panel backgrounds must remain readable when the document is transparent or customized; attribution itself has no background. Explicit appearance options should work independently of whether their controls are shown.
 
-Use subtle hover, press, disclosure, and state feedback without delaying useful content. Entry effects for secondary lists must leave the page title and useful initial content visible immediately. Verify entering and leaving states, including after editor line breaks and reparsing.
+Make hover, focus, pressed, active, and expanded states visually distinct. Preserve each link's text color on hover and use an underline, border, or similar cue. Keep feedback subtle and immediate. Entry effects for secondary lists must leave the page title and useful initial content visible immediately. Verify entering and leaving states, including after editor line breaks and reparsing.
 
 ### Themes and localization
+
+Use CSS custom properties for shared theme values. Define the project's raw colors on `:root` and derive framework and component variables from them. Choose foreground colors for the actual background, including on solid controls and text selections. Provide a readable fallback when using `contrast-color()`.
+
+Use `currentColor` for icons, disclosure arrows and similar indicators so they follow the surrounding text in every state. Override third-party colors through shared theme variables. Reserve accent colors for deliberate emphasis.
 
 Keep structural styles before palette overrides. Core palettes belong at the end of the main stylesheet; expanded palettes belong in an optional theme stylesheet. When a feature needs an unavailable companion or a known extra palette is selected without its stylesheet, issue an actionable warning with the appropriate import or documentation link and retain the documented fallback. Avoid warning about unused optional features or valid custom palettes. Preserve built-in Light/Dark behavior, custom theme names, and instance isolation.
 
 Localize controls, accessible labels, dialogs, and necessary messages within the component that owns them. Keep translated showcase content in the demo/playground. Use descriptive language data/access names rather than opaque shorthand helpers. Switching the interface language must preserve user-authored content.
 
 ### Playgrounds, imports, and examples
+
+Start playgrounds and catalogs with a short title followed immediately by the working demo or resource list. Put longer explanations after it. Give independent showcase sections room to stand alone. When each demo should fill the viewport, prefer `min-height: 100dvh` so taller content can grow.
+
+Maintain the SPA.js and SPA.php UI kits as working references for reusable components, their variants and meaningful states. Keep examples interactive and update the displayed and copied markup to match the selected options.
 
 Keep analytics and privacy controls in the host page. The shared SPA privacy component supplies presentation and choices. Each participating site supplies its own notice links, localized copy and collection behavior. Keep SPA distributions, distributed .view and .edit libraries, and stream.HTML overlay or resource output free of measurement. The hosted viewer playground pages and the stream.HTML catalog and configurators may count visits and allowlisted actions. Use stable resource IDs and the country supplied by the host when available. Reject retains basic visits only. Browser Google Analytics loads after Accept. Show the notice until dismissed on ordinary pages and open the controls on every privacy or cookie notice load. Keep fixed controls clear of the footer and accessibility controls in both themes.
 
@@ -369,7 +405,7 @@ Published landing pages need valid static titles, descriptions, canonical URLs, 
 
 Keep one documented version authority in the owning source or project metadata. When an upgrade is requested, update that authority and its date comment where applicable; standalone JavaScript libraries that expose `VERSION` use that source value. Check every applicable reference: runtime attribution, versioned imports, companion integrations, documentation, examples, CI refs, and test expectations. Preserve deliberate `@latest` examples and explicitly held dependency pins. Do not change other libraries' versions unless they are part of the requested scope.
 
-Publish a package only after the required checks and build pass both on the release tag and in the release branch’s push workflow for the same commit. When the branch and tag are pushed together, wait for the branch result. A missing result, an unsuccessful run, or an unverifiable result must block publication. Apply the same checks to manual retries and verify that the published GitHub release belongs to the tagged commit before retrying npm.
+Publish a package only after the required checks and build pass both on the release tag and in the release branch's push workflow for the same commit. When the branch and tag are pushed together, wait for the branch result. A missing result, an unsuccessful run, or an unverifiable result must block publication. Apply the same checks to manual retries and verify that the published GitHub release belongs to the tagged commit before retrying npm.
 
 During coordinated release preparation, use sibling source files for local development and validation when available. Before committing a consumer, verify that its pinned Git refs and package versions resolve from a clean checkout. Keep the last compatible published version until its replacement is available. Check the import paths against the release layout.
 
