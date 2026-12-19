@@ -1,5 +1,12 @@
 # Data ownership
 
+<!--
+  File: docs/schema.md
+  Desc: Documents Data ownership.
+  Deps: None.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
+-->
+
 The database uses InnoDB transactions and UTC timestamps. The server streams bytes from a private directory. No database row contains file contents.
 
 | Tables | Authority and lifetime |

@@ -26,7 +26,7 @@ Antes del lanzamiento, la persona operadora debe confirmar la identidad y el con
 
 ## Responsable y alcance
 
-Andrés Trujillo Mateus (byUwUr), Colombia, es el responsable del tratamiento descrito aquí. Puedes escribirle directamente a mateus@byuwur.co.
+Andrés Trujillo Mateus (@byUwUr), Colombia, es el responsable del tratamiento descrito aquí. Puedes escribirle directamente a mateus@byuwur.co.
 
 ## Subidas, destinatarios y denuncias
 

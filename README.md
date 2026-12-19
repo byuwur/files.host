@@ -1,4 +1,12 @@
 # files.host
+
+<!--
+  File: README.md
+  Desc: Introduces files.host and documents its usage and setup.
+  Deps: None.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
+-->
+
 File hosting made easy: with love, and PHP.
 
 Temporary raw file hosting from any website, desktop app or API client. Closed beta requires one shared upload code. Open beta accepts uploads without a code or account. The English/Spanish workspace accepts a file picker or drag and drop, shows upload progress and produces a direct URL plus an independent private deletion receipt. There is no public file index. The staff workspace handles reports, access credentials and operations.

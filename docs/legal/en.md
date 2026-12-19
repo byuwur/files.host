@@ -26,7 +26,7 @@ Before launch, the operator should confirm the identity and contact below, the h
 
 ## Operator and scope
 
-Andrés Trujillo Mateus (byUwUr), Colombia, is responsible for the processing described here. Contact him directly at mateus@byuwur.co.
+Andrés Trujillo Mateus (@byUwUr), Colombia, is responsible for the processing described here. Contact him directly at mateus@byuwur.co.
 
 ## Uploads, recipients and reports
 

@@ -1,5 +1,12 @@
 # Staff operations
 
+<!--
+  File: docs/staff.md
+  Desc: Documents Staff operations.
+  Deps: None.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
+-->
+
 Use the application origin for staff work. Each operator has a personal login. The shared beta code, application key or upload grant supplies file-host access only.
 
 ## First login and emergency recovery

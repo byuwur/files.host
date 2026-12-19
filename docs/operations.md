@@ -1,5 +1,12 @@
 # Operating files.host
 
+<!--
+  File: docs/operations.md
+  Desc: Documents Operating files.host.
+  Deps: None.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
+-->
+
 ## Install and isolate
 
 Serve a pinned application checkout from /srv/files.host and make only its public/ directory a web root. The public front controller dispatches HTML, API, selected assets and content using the configured host. The application host and raw host require distinct hostnames. Prefer unrelated registrable domains for cookie and site isolation. Never issue a parent-domain cookie covering the raw host. Disable proxy/CDN caching on both hosts. Place no executable file, PHP handler alias, static payload alias, service worker or app session on the raw origin.

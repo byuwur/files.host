@@ -1,5 +1,12 @@
 # Validation record
 
+<!--
+  File: docs/validation/README.md
+  Desc: Documents Validation record.
+  Deps: None.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
+-->
+
 Executed locally on 25 November 2026. The Windows suites used PHP 8.4.15 with MySQL 8.4.7 and PHP 8.3.28 with MariaDB 11.4.9 for HTTP. Staff and encrypted backup tests used PHP 8.4.15 on both database engines. The Linux ingress run used Ubuntu 24.04.4, Nginx 1.24.0, PHP-FPM 8.3.6 and MariaDB 10.11.14. Other versions were Node 26.5.0, SPA.php v20.18 (b4aa351), Chrome 158.0.8127.37, Playwright 1.63.0, axe-core 4.10.3 and OBS Studio 33.0.3.
 
 | Requirement | Result | Implementation and executed evidence |
